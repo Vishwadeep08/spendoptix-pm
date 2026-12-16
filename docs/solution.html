@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SpendOptix: making inventory data trustworthy</title>
+<style>
+  @page { size: A4; margin: 11mm 13mm 10mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "DejaVu Sans", sans-serif; font-size: 10pt; line-height: 1.3; color: #1a1a1a; margin: 0; }
+  h1 { font-size: 14.5pt; margin: 0; letter-spacing: -0.2px; color: #0b2e6b; }
+  .meta { color: #5b6472; font-size: 8.5pt; margin: 1pt 0 5pt; }
+  h2 { font-size: 10.8pt; margin: 7pt 0 3pt; color: #0b3d91; border-bottom: 1.2px solid #c9d3e6; padding-bottom: 1.5pt; }
+  h3 { font-size: 9.6pt; margin: 4pt 0 2pt; color: #0b3d91; }
+  p { margin: 0 0 3.5pt; }
+  .lead { background: #eef3fb; border-left: 3px solid #0b3d91; padding: 5pt 7pt; margin-bottom: 3pt; }
+  .kpis { display: flex; gap: 5pt; margin: 4pt 0 2pt; }
+  .kpi { flex: 1; background: #f7f9fd; border: 1px solid #d9e1ef; border-radius: 3px; padding: 3pt 5pt; }
+  .kpi b { display: block; font-size: 11pt; white-space: nowrap; color: #0b3d91; line-height: 1.15; }
+  .kpi span { font-size: 7.6pt; color: #4a5462; line-height: 1.2; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.3pt; line-height: 1.24; margin: 2pt 0 3pt; }
+  th { background: #0b3d91; color: #fff; text-align: left; font-weight: 600; padding: 2.4pt 3.5pt; }
+  td { overflow-wrap: anywhere; border-bottom: 1px solid #e3e7ef; padding: 2.4pt 3.5pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafbfd; }
+  table, tr { page-break-inside: avoid; break-inside: avoid; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 7.6pt; background: #eef1f6; padding: 0 2px; border-radius: 2px; }
+  ul, ol { margin: 0 0 3pt; padding-left: 13pt; }
+  li { margin-bottom: 1.2pt; }
+  .two { display: flex; gap: 11pt; }
+  .two > div { flex: 1; min-width: 0; }
+  .small { font-size: 8.8pt; }
+  .note { font-size: 8.6pt; color: #333; background: #f7f9fd; border: 1px solid #e0e6f1; padding: 3pt 6pt; border-radius: 3px; margin: 2pt 0 3pt; }
+  .src { font-size: 7.8pt; color: #555; line-height: 1.3; margin-top: 3pt; }
+  a { color: #0b3d91; text-decoration: none; }
+  b { font-weight: 600; }
+  .page2 { break-before: page; page-break-before: always; }
+  .ok { color: #1d6b35; font-weight: 600; } .warn { color: #9a5b00; font-weight: 600; } .no { color: #a12a2a; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>SpendOptix: making inventory data trustworthy</h1>
+<div class="meta">Junior Product Manager · Vishwadeep Almore · 16 Dec 2026 · Repository: <code>data/</code> cleaned CSV, issue log, dated source checks · <code>src/</code> cleaner, planner search, seller checker · <code>tests/</code> 22 tests</div>
+
+<p class="lead">All <b>16 rows</b> are kept for traceability. <b>3 are excluded</b> because no buy path is evidenced, <b>6 language tags</b> need review at placement level, and <b>4 publishers</b> span several rows whose reported reach must not be added up. No row is campaign-confirmed: public seller files show who may sell, not that a deal exists. The fix is a verification status per offer, one publisher entity with its offers under it, and a controlled taxonomy.</p>
+
+<div class="kpis">
+  <div class="kpi"><b>11 · 3 · 1 · 1</b><span>candidate · exclude · verify · hold</span></div>
+  <div class="kpi"><b>12 of 16</b><span>floors below ₹100 (9 at ₹60, 3 at ₹80)</span></div>
+  <div class="kpi"><b>9 of 16 · 56.25%</b><span>floors exactly ₹60</span></div>
+  <div class="kpi"><b>11 of 16 · 68.75%</b><span>reach = 0.9 × a whole number</span></div>
+  <div class="kpi"><b>23</b><span>inventory issues in <code>issues_log.csv</code></span></div>
+</div>
+
+<h2>1. Five data-quality risks, ranked by damage to planner trust</h2>
+<table>
+  <tr><th style="width:3%">#</th><th style="width:16%">Risk</th><th style="width:25%">Rows (examples)</th><th style="width:37%">Why it matters</th><th style="width:19%">Treatment</th></tr>
+  <tr><td>1</td><td><b>No evidenced buy path</b></td><td>3 facebook.com · 4 whatsapp.com · 5 Netflix CTV</td><td>A plan built on these may never deliver. Meta sells its placements through its own tools; Netflix's India plans page lists only ad-free plans. Neither proves a deal is impossible.</td><td>Status <code>exclude</code> until a deal path is shown.</td></tr>
+  <tr><td>2</td><td><b>Language uncertainty</b></td><td>6 Marathi→Hindi · 8 Punjabi→9 app languages · 10 English→Hindi · 12 Telugu and 13 "Telugu, Tamil, + Hindi"→8 languages · 16 Hindi→English-led</td><td>Language is the main targeting axis. bhaskar.com's Marathi tag may come from its subdomain divyamarathi.bhaskar.com. App languages do not by themselves prove targetable inventory per language.</td><td>Controlled list, sourced per property; track subdomains.</td></tr>
+  <tr><td>3</td><td><b>One publisher, several rows</b></td><td>JioHotstar 1–2 · Bhaskar 6–7 · NDTV 9–11 · Way2News 12–13</td><td>Reported values add to 460.4M, 54M, 75.2M and 23.5M. These are arithmetic sums, not deduplicated reach: the same people can sit in several rows.</td><td><code>publisher_group</code> keeps offers separate for planning.</td></tr>
+  <tr><td>4</td><td><b>Metrics without definitions</b></td><td>All rows; 2 JioHotstar CTV</td><td>No unit, period, geography or source for reach. 130.4M CTV could be people, homes or devices. The 0.9× and ₹60 patterns need source checks; they prove nothing on their own.</td><td>Show unit, source and date per metric; flag patterns.</td></tr>
+  <tr><td>5</td><td><b>Audience split can't answer a query</b></td><td>tv9hindi.com (not in the export)</td><td>Income adds to 101% (rounding or a source inconsistency) with no period. Gender and age are separate, there is no geography, and the split can't be tied to any exported row.</td><td>Keep as supplied; require joint splits with method.</td></tr>
+</table>
+<p class="small"><b>Also:</b> Way2News row 13 was labelled "Mobile OTT" (it is a short-news app with videos) · <code>platform</code> and <code>environment</code> overlap and pack two values into one cell · "Multilingual" (dailyhunt.in) can't be filtered · Roblox is on hold for brand-safety and legal review and checks on targeting minors · no content-category column existed.</p>
+
+<div class="two">
+<div>
+<h3>Cleaning and deduplication method</h3>
+<ul class="small">
+  <li><b>Validate</b> required columns, unique row IDs and numeric values; work by row ID, never file position, so output is identical when rows are reordered.</li>
+  <li><b>Normalise</b> platform/environment into one environment + device; split language lists; add content category.</li>
+  <li><b>Retain</b> original language tags. Proposed revisions describe the property, with placement targeting still to verify.</li>
+  <li><b>Group</b> rows into publishers. Way2News Display (row 12) and Video (row 13) stay as two offers under one group; the export has no bundle ID, so the app behind each row is unconfirmed.</li>
+  <li><b>Separate three levels:</b> publisher identity, seller authorization (ads.txt + sellers.json) and campaign confirmation (deal-level; "no" for every row).</li>
+</ul>
+</div>
+<div>
+<h3>Audience check (tv9hindi.com, 18M reported)</h3>
+<ul class="small">
+  <li>Women 38% = <b>6.84M</b>; aged 25–34 26% = <b>4.68M</b>.</li>
+  <li>If age and gender were independent: 38% × 26% = <b>9.88%</b> of 18M = <b>1.7784M</b>. An illustration only.</li>
+  <li>The true overlap can be anywhere from <b>0 to 4.68M</b> (assuming both shares use the same base).</li>
+  <li>Not applied to other publishers; says nothing about Hindi news in general.</li>
+</ul>
+<h3>Missing information</h3>
+<p class="small">Reach unit, period, geography and source · state split · joint age × gender (× device) · bundle IDs and subdomains · deal IDs and seller path · floor per format.</p>
+</div>
+</div>
+
+<div class="page2">
+<h2>2. Public verification of three inventory cases (snapshot 16 Dec 2026, 14:15 UTC)</h2>
+<table>
+  <tr><th style="width:18%">Row</th><th style="width:40%">What the public files show</th><th style="width:42%">What the row gets wrong · what stays unproven</th></tr>
+  <tr><td><b>5 Netflix<br>(CTV)</b><br><span class="no">Excluded</span></td><td><a href="https://www.netflix.com/ads.txt">netflix.com/ads.txt</a> and app-ads.txt each list one seller record, <code>netflix.com, 1, DIRECT</code>. The <a href="https://help.netflix.com/en/node/24926/in">India plans page</a> lists four plans (₹149–₹649), all "ad-free". The <a href="https://www.netflix.com/gb/ads-plan">ads-plan list</a> names 12 countries, not India (copy dated 23 Oct 2026).</td><td>The ₹650 floor and 30M reach remain unverified for Indian CTV. Exclude pending confirmation of an India-specific seller and deal path. Subscription prices cannot validate an ad CPM.</td></tr>
+  <tr><td><b>12–13 Way2News<br>(app)</b><br><span class="warn">Candidate</span></td><td><a href="https://www.way2news.com/app-ads.txt">way2news.com/app-ads.txt</a>: 364,923 bytes, <b>7,990</b> seller records (<b>1,176</b> DIRECT, <b>6,814</b> RESELLER), <b>619</b> ad systems, <b>81</b> unique Google publisher IDs marked DIRECT, <b>6</b> malformed lines. <code>OWNERDOMAIN=way2news.com</code>; four global manager declarations need review. The <a href="https://apps.apple.com/in/app/way2news-short-news-app/id1021537384">App Store listing</a> names way2news.com as developer site, lists 8 languages and mentions short videos; Android app <code>sun.way2sms.hyd.com</code> mentions news videos.</td><td>Row 12 listed Telugu only; row 13 said "Mobile OTT". Both rows kept: Display and Video are different offers. Unproven: which app each row means, Hindi share of inventory, and which seller account a deal would use.</td></tr>
+  <tr><td><b>16 sarkariresult.com<br>(web)</b><br><span class="ok">Seller verified</span></td><td><a href="https://www.sarkariresult.com/ads.txt">ads.txt</a>: <b>1,026</b> records (<b>229</b> DIRECT, <b>797</b> RESELLER, 3.48:1), <b>174</b> ad systems, <b>4</b> malformed lines, <code>MANAGERDOMAIN=vdo.ai</code>. <code>vdo.ai, 3023, DIRECT</code> matches <a href="https://vdo.ai/sellers.json">vdo.ai/sellers.json</a>: seller 3023, PUBLISHER, sarkariresult.com.</td><td>The homepage appears English-led with some Hindi, and it is a jobs and results portal, not news. A second line, <code>vdo.ai, 5253, DIRECT</code>, maps to another publisher's domain, so that DIRECT label needs checking. Seller identity is verified; a live, purchasable DV360 deal is not.</td></tr>
+</table>
+<p class="note">ads.txt and app-ads.txt show who is <b>authorised</b> to sell; sellers.json <b>identifies</b> the seller account. Neither proves current availability, an active deal, price, targeting or delivery, and a missing file does not prove nothing is sold. A reseller-heavy file deserves a closer look, but the ratio does not say how many intermediaries sit in one transaction. Line counts include repeats. Dated evidence in <code>data/verification/2026-12-16_source_checks.json</code>.</p>
+
+<h2>3. Planner query: "Hindi news, mobile, Uttar Pradesh, women 25–34, floor under ₹100"</h2>
+<p><b>Evaluated:</b> status, language (case-insensitive), news category, mobile (apps, plus mixed web/mobile-web flagged as such), floor strictly below ₹100. <b>Not evaluated, data missing:</b> Uttar Pradesh, women 25–34, deal availability. Results are ranked as a <b>research priority</b> (best seller evidence, then highest reported row reach), not by audience size.</p>
+<table>
+  <tr><th style="width:12%">Publisher</th><th style="width:36%">Potential offers (format, floor)</th><th style="width:13%">Highest reported row reach</th><th style="width:11%">Target audience reach</th><th style="width:13%">Seller evidence</th><th style="width:15%">Status</th></tr>
+  <tr><td><b>Way2News</b></td><td>App Display ₹60 · App Video ₹60</td><td>13.5M</td><td>Unknown</td><td>app-ads.txt found</td><td>Potential candidate</td></tr>
+  <tr><td><b>Bhaskar</b></td><td>bhaskar.com web/mWeb Display ₹60 · app Display ₹60</td><td>31.5M</td><td>Unknown</td><td>Not checked</td><td>Potential candidate</td></tr>
+  <tr><td><b>NDTV</b></td><td>ndtv.in web/mWeb Display ₹60 · app Display ₹80</td><td>18M</td><td>Unknown</td><td>Not checked</td><td>Potential candidate</td></tr>
+  <tr><td><b>Zee News</b></td><td>App Display ₹60</td><td>9M</td><td>Unknown</td><td>Not checked</td><td>Potential candidate</td></tr>
+</table>
+<p class="small"><b>Result: 4 potential publisher groups, 0 fully verified campaign matches.</b> Near miss: dailyhunt.in (language unspecified). Hidden with a reason: 8 rows (3 excluded, Roblox on hold, JioHotstar ×2 and sarkariresult.com not news, ndtv.com English). Each candidate still needs its seller path, joint UP × age × gender × device data and a deal ID.</p>
+
+<div class="two">
+<div>
+<h3>What the planner should see, in order</h3>
+<ol class="small">
+  <li>The headline count: potential candidates vs confirmed matches.</li>
+  <li>Candidates by research priority, each offer with format, floor, reported reach, seller evidence and "checked on" date.</li>
+  <li>Near misses with the reason (price at or just above the limit, language unknown).</li>
+  <li>What was hidden and why, so nothing disappears silently.</li>
+</ol>
+</div>
+<div>
+<h3>Data and product changes needed</h3>
+<ul class="small">
+  <li>Joint geography × age × gender × device distribution per offer, with source, method and period.</li>
+  <li>Bundle IDs, subdomains and an IAB content category per offer.</li>
+  <li>A nightly ads.txt / sellers.json check feeding a dated seller-evidence badge.</li>
+  <li>Deal IDs and delivery data to mark an offer campaign-confirmed.</li>
+</ul>
+</div>
+</div>
+
+<p class="src"><b>Sources:</b> <a href="https://www.sarkariresult.com/ads.txt">sarkariresult.com/ads.txt</a> · <a href="https://vdo.ai/sellers.json">vdo.ai/sellers.json</a> · <a href="https://www.way2news.com/app-ads.txt">way2news.com/app-ads.txt</a> · <a href="https://apps.apple.com/in/app/way2news-short-news-app/id1021537384">Way2News, App Store</a> · <a href="https://play.google.com/store/apps/details?id=sun.way2sms.hyd.com">Way2News, Google Play</a> · <a href="https://www.netflix.com/ads.txt">netflix.com/ads.txt</a> · <a href="https://help.netflix.com/en/node/24926/in">Netflix India plans</a> · <a href="https://www.netflix.com/gb/ads-plan">Netflix ads-plan countries</a> · <a href="https://apps.apple.com/app/id1055277215">Zee News, App Store</a> · <a href="https://en.wikipedia.org/wiki/DB_Corp">DB Corp titles</a> · <a href="https://connect.adani.com/annual_report/2025/ndtv/company-overview.html">NDTV platforms</a> · <a href="https://about.fb.com/news/2025/09/bringing-new-tools-to-help-businesses-boost-engagement-customer-support-and-discoverability/">Meta Ads Manager (WhatsApp)</a></p>
+</div>
+
+</body>
+</html>

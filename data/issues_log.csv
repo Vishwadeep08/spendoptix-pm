@@ -1,0 +1,24 @@
+row,severity,issue_type,detail
+1,low,multi_value_field,"environment 'App, OTT' holds two values in one cell"
+1,high,overlapping_reach,"rows 1, 2 belong to one publisher. Their reported reach adds to 460.4M; that is an arithmetic sum of reported values, not deduplicated audience reach, because the same people can appear in several rows"
+2,medium,reach_definition,"JioHotstar: 130.4M CTV reach with no stated unit. People, households and devices differ. Confirm the unit, geography, period and method are needed before this can be compared or used"
+3,critical,buy_path_not_evidenced,facebook.com: No evidence that this inventory is available as a SpendOptix deal activated in DV360. Meta sells its own placements through Meta's advertising tools. Excluded until a deal path is shown.
+4,critical,buy_path_not_evidenced,whatsapp.com: WhatsApp's announced ads run in the app's Updates tab and are bought through Meta's tools; no web display inventory or DV360 deal path was found. Excluded until a deal path is shown.
+5,critical,buy_path_not_evidenced,"Netflix: Netflix's own India plans page lists only ad-free plans, and its ads-plan country list does not include India. No Indian ad inventory is evident; excluded from recommendations, but this is not proof that a deal could never exist."
+5,medium,reach_definition,"Netflix: 30M CTV reach with no stated unit. People, households and devices differ. Confirm the unit, geography, period and method are needed before this can be compared or used"
+6,high,language_tag,"bhaskar.com: 'Marathi' -> 'Hindi'. Dainik Bhaskar is DB Corp's Hindi daily. Its Marathi title, Divya Marathi, is served on divyamarathi.bhaskar.com, so the Marathi tag may come from a subdomain. Inventory should be tracked by subdomain."
+6,high,overlapping_reach,"rows 6, 7 belong to one publisher. Their reported reach adds to 54M; that is an arithmetic sum of reported values, not deduplicated audience reach, because the same people can appear in several rows"
+8,high,language_tag,Zee News: 'Punjabi' -> 'Hindi|English|Marathi|Bengali|Tamil|Malayalam|Gujarati|Telugu|Kannada'. The Zee News app lists 9 languages and Punjabi is not one of them. App languages do not by themselves show separately targetable inventory per language.
+9,high,overlapping_reach,"rows 9, 10, 11 belong to one publisher. Their reported reach adds to 75.2M; that is an arithmetic sum of reported values, not deduplicated audience reach, because the same people can appear in several rows"
+10,high,language_tag,ndtv.in: 'English' -> 'Hindi'. ndtv.in is NDTV's Hindi news platform; English is ndtv.com.
+12,high,language_tag,Way2News: 'Telugu' -> 'Telugu|Tamil|Kannada|Hindi|Marathi|Bengali|Malayalam|Gujarati'. App store listing names 8 languages; the row said Telugu only. Supported app languages do not by themselves show separately targetable ad inventory per language.
+12,high,overlapping_reach,"rows 12, 13 belong to one publisher. Their reported reach adds to 23.5M; that is an arithmetic sum of reported values, not deduplicated audience reach, because the same people can appear in several rows"
+13,high,language_tag,"Way2News - Short News App: 'Telugu, Tamil, + Hindi' -> 'Telugu|Tamil|Kannada|Hindi|Marathi|Bengali|Malayalam|Gujarati'. App store listing names 8 languages; the row listed three. Supported app languages do not by themselves show separately targetable ad inventory per language."
+13,low,multi_value_field,"environment 'App, OTT' holds two values in one cell"
+13,medium,format_label,Way2News - Short News App: 'Mobile OTT' looks wrong for a short-news app; the video format is kept as its own offer
+14,medium,needs_verification,dailyhunt.in: 'Multilingual' cannot be filtered. Needs the per-language split.
+15,high,needs_review,"Roblox: Potential exposure to minors. Hold for brand safety, age controls, legal review and confirmation of the buying path."
+16,high,language_tag,"sarkariresult.com: 'Hindi' -> 'English|Hindi'. The page is English-led with some Hindi; it is a jobs and results portal, not news."
+all,medium,repeated_floor,9/16 rows (56.25%) have a floor of exactly Rs 60 across very different inventory. Worth checking with the source; it does not prove the floor is a placeholder
+all,medium,reach_pattern,11/16 reach values (68.75%) equal 0.9 x a whole number (31.5 = 0.9 x 35). A pattern that needs source validation; it does not prove the values were generated
+all,medium,reach_unit_undefined,"reach_m has no definition: period, geography, people or devices, source, date"

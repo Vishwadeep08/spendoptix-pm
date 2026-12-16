@@ -1,0 +1,13 @@
+{
+  "property": "tv9hindi.com",
+  "reach_m": 18,
+  "gender": {"Male": 62, "Female": 38},
+  "age": {"18-24": 18, "25-34": 26, "35-44": 24, "45-54": 14, "55+": 18},
+  "household_income": {
+    "Premium (Rs 1,00,000+)": 4,
+    "Upper-Middle (Rs 60,000-99,999)": 12,
+    "Middle (Rs 30,000-59,999)": 27,
+    "Lower-Middle (Rs 15,000-29,999)": 33,
+    "Value (under Rs 15,000)": 25
+  }
+}

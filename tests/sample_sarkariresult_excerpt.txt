@@ -1,0 +1,15 @@
+# Excerpt of https://www.sarkariresult.com/ads.txt retrieved 2026-12-16 14:15 UTC
+# (full file: 47,042 bytes, SHA-256 43be251f...524fb5; full counts in
+# data/verification/2026-12-16_source_checks.json). Lines copied verbatim.
+google.com, pub-9222595088627935, direct, f08c47fec0942fa0
+
+MANAGERDOMAIN=vdo.ai
+vdo.ai, 3023, DIRECT
+atlas5.co, 3023, DIRECT
+vdo.ai, 5253, DIRECT
+nativo.com, RESELLER, 59521ca7cc5e9fee
+Direct line to be generated
+screencore.io, 276, RESLLER
+insticator.com,57f5ae93-5c8b-43c3-9d8a-bdb38c64850f,,direct,b3511ffcafb23a32
+appnexus.com, 17975, RESELLER, f5ab79cb980f11d1
+xandr.com, 17975, RESELLER, f5ab79cb980f11d1
