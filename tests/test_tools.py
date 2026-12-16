@@ -8,18 +8,22 @@ import csv
 import filecmp
 import json
 import sys
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest import mock
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from adstxt_check import check, parse  # noqa: E402
+import adstxt_check  # noqa: E402
+from adstxt_check import check, domain_matches, normalize_domain, parse  # noqa: E402
 from clean_inventory import (check_audience, clean, group_publishers,  # noqa: E402
                              load_rows, validate_rows)
-from search import load, search  # noqa: E402
+from search import load, print_result, search  # noqa: E402
 
 RAW = ROOT / "data" / "raw_inventory.csv"
 AUDIENCE = ROOT / "data" / "audience_split_tv9hindi.json"
@@ -217,6 +221,79 @@ class Tests(unittest.TestCase):
         rows = [dict(r, campaign_confirmed="yes", state_share_up=".4",
                      female_25_34_share=".1") for r in self.rows]
         self.assertEqual(search(rows)["confirmed"], 0)
+
+    def test_ctv_issue_text(self):
+        text = ("People, households and devices are different units of measurement. "
+                "Confirm the reach unit, geography, reporting period and methodology "
+                "before comparing or using these figures.")
+        rows = {i["row"] for i in self.issues if i["issue_type"] == "reach_definition"}
+        self.assertEqual(rows, {"2", "5"})
+        for i in self.issues:
+            if i["issue_type"] == "reach_definition":
+                self.assertTrue(i["detail"].endswith(text))
+
+    def test_cleaner_byte_identical_and_deterministic(self):
+        runs = []
+        for k, rows in enumerate((raw_rows(), list(reversed(raw_rows())), raw_rows())):
+            src, out = self.tmp / f"in{k}.csv", self.tmp / f"det{k}"
+            write_rows(rows, src)
+            clean(src, out)
+            runs.append(out)
+        for name in ("cleaned_inventory.csv", "issues_log.csv"):
+            first = (runs[0] / name).read_bytes()
+            for out in runs[1:]:
+                self.assertEqual((out / name).read_bytes(), first)
+
+    def test_domain_normalization(self):
+        self.assertEqual(normalize_domain("  WWW.SarkariResult.com. "), "sarkariresult.com")
+        for d in ("sarkariresult.com", "www.sarkariresult.com", " SARKARIRESULT.COM "):
+            self.assertTrue(domain_matches("sarkariresult.com", d))
+        for missing in (None, "", "   "):
+            self.assertFalse(domain_matches(missing, "sarkariresult.com"))
+            self.assertFalse(domain_matches("sarkariresult.com", missing))
+        self.assertFalse(domain_matches("thegermanemedia.com", "sarkariresult.com"))
+        self.assertFalse(domain_matches("sarkariresult.co", "sarkariresult.com"))
+        excerpt = (HERE / "sample_sarkariresult_excerpt.txt").read_bytes()
+        sellers = json.dumps({"sellers": [
+            {"seller_id": "3023", "seller_type": "PUBLISHER", "domain": "sarkariresult.com"},
+            {"seller_id": "5253", "seller_type": "PUBLISHER", "domain": "thegermanemedia.com"},
+            {"seller_id": "9999", "seller_type": "PUBLISHER"}]}).encode()
+        fake = lambda url, timeout=20: sellers if url.endswith("sellers.json") else excerpt
+        with mock.patch.object(adstxt_check, "fetch", fake):
+            for d in ("sarkariresult.com", "www.sarkariresult.com"):
+                self.assertTrue(check(d, seller="vdo.ai:3023")["sellers_json_domain_matches"])
+            self.assertFalse(check("sarkariresult.com", seller="vdo.ai:5253")["sellers_json_domain_matches"])
+            self.assertFalse(check("sarkariresult.com", seller="vdo.ai:9999")["sellers_json_domain_matches"])
+
+    def test_language_display_normalized(self):
+        res = search(self.rows, language="hindi")
+        self.assertEqual(res["query"]["language"], "Hindi")
+        needs = [n for g in res["groups"] for n in g["outstanding"]]
+        self.assertTrue(any("Hindi" in n for n in needs))
+        self.assertFalse(any("hindi" in n for n in needs))
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            print_result(res)
+        self.assertIn("Query: Hindi |", buf.getvalue())
+
+    def test_language_evidence_shown(self):
+        res = search(self.rows)
+        offers = {o["row"]: o["language_evidence"] for g in res["groups"] for o in g["offers"]}
+        self.assertEqual(len(offers), 7)
+        self.assertEqual(offers["7"], "as supplied in the export")
+        self.assertEqual(offers["6"], "property-level hypothesis, placement not verified")
+        self.assertEqual(res["confirmed"], 0)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            print_result(res)
+        self.assertIn("not confirmed targetable ad inventory", buf.getvalue())
+
+    def test_ctv_query(self):
+        res = search(self.rows, language="hindi", device="ctv", category="OTT", max_floor=300)
+        offers = [o for g in res["groups"] for o in g["offers"]]
+        self.assertEqual([(o["row"], o["floor"], o["reach"]) for o in offers], [("2", 260.0, 130.4)])
+        self.assertEqual(res["groups"][0]["target_audience_reach"], "Unknown")
+        self.assertEqual(res["confirmed"], 0)
 
 
 if __name__ == "__main__":

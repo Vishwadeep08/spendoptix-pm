@@ -10,16 +10,23 @@ prints a target-audience reach it cannot compute.
 
 Ranking. Target reach is unknown, so results are ranked as a research priority, not as
 audience size: best seller-authorization evidence first, then highest reported row
-reach. A group is a "confirmed match" only if an offer has campaign_confirmed = yes and
-the target audience can be measured; neither is true for this data.
+reach.
+
+This prototype only shortlists potential candidates. Confirmed campaign matches require
+a verified active deal and jointly measured target-audience data for the same offer.
+The supplied export does not contain this information.
+
+Language shown for an offer is either as supplied in the export or a property-level
+hypothesis that still needs placement-level verification. Either way it describes
+possible language availability, not confirmed targetable ad inventory.
 
 Standard library only.
 """
 from __future__ import annotations
 
 import argparse
-import math
 import csv
+import math
 from collections import defaultdict
 from pathlib import Path
 
@@ -34,11 +41,20 @@ DEVICES = {
 }
 AUTH_RANK = {"verified": 0, "file found": 1, "checked": 2, "not checked": 3}
 OPEN_STATUSES = {"candidate", "verify"}
+LANGUAGE_EVIDENCE = {
+    "as supplied": "as supplied in the export",
+    "property hypothesis": "property-level hypothesis, placement not verified",
+}
 NOT_EVALUATED = [
     "Uttar Pradesh: no state-level split in the data",
     "women 25-34: no joint age x gender split per offer",
     "deal availability: no deal IDs or campaign confirmation in the data",
 ]
+
+
+def display_language(language: str) -> str:
+    """'hindi' -> 'Hindi'. Display only; matching stays case-insensitive."""
+    return " ".join(w[:1].upper() + w[1:].lower() for w in language.strip().split())
 
 
 def load(path: Path) -> list[dict]:
@@ -63,6 +79,7 @@ def search(rows, language="Hindi", category="News", device="mobile",
     if not math.isfinite(max_floor) or not math.isfinite(near) or max_floor <= 0 or near < max_floor:
         raise ValueError("need 0 < max_floor <= near")
     lang, cat = language.strip().casefold(), category.strip().casefold()
+    language_display = display_language(language)
     allowed = DEVICES[device]
 
     offers, near_misses, hidden = defaultdict(list), [], []
@@ -112,6 +129,8 @@ def search(rows, language="Hindi", category="News", device="mobile",
             "seller_authorization": r["seller_authorization"],
             "campaign_confirmed": r["campaign_confirmed"],
             "languages": r["languages"],
+            "language_evidence": LANGUAGE_EVIDENCE.get(
+                (r.get("language_scope") or "as supplied").strip(), "unknown"),
         })
 
     groups = []
@@ -123,7 +142,9 @@ def search(rows, language="Hindi", category="News", device="mobile",
         if any(o["seller_authorization"] in ("not checked", "file found") for o in items):
             missing.insert(0, "seller path for the deal")
         if any(len(o["languages"].split("|")) > 1 for o in items):
-            missing.append(f"share of inventory in {language}")
+            missing.append(f"share of inventory in {language_display}")
+        if any(o["language_evidence"] != LANGUAGE_EVIDENCE["as supplied"] for o in items):
+            missing.append(f"placement-level check that {language_display} inventory exists")
         groups.append({
             "publisher_group": gid,
             "offers": sorted(items, key=lambda o: int(o["row"]) if o["row"].isdigit() else 0),
@@ -135,7 +156,7 @@ def search(rows, language="Hindi", category="News", device="mobile",
         })
     groups.sort(key=lambda g: (g["best_authorization"], -g["highest_reported_row_reach_m"]))
     return {
-        "query": dict(language=language, category=category, device=device,
+        "query": dict(language=language_display, category=category, device=device,
                       max_floor=max_floor),
         "evaluated": ["status", "language", "content category", f"device = {device}",
                       f"floor < Rs {max_floor:g}"],
@@ -157,7 +178,9 @@ def print_result(res: dict) -> None:
     print("Evaluated: " + ", ".join(res["evaluated"]))
     print("Not evaluated (data missing): " + "; ".join(res["not_evaluated"]))
     print("Order: research priority (seller evidence, then highest reported row reach), "
-          "not audience size\n")
+          "not audience size")
+    print("Language: possible availability (as supplied or a property-level hypothesis), "
+          "not confirmed targetable ad inventory\n")
     print(f"{'Publisher':<11}{'Highest reported row reach':>28}  {'Target audience reach':<23}Status")
     for g in res["groups"]:
         print(f"{g['publisher_group']:<11}{g['highest_reported_row_reach_m']:>27g}M  "
@@ -166,6 +189,7 @@ def print_result(res: dict) -> None:
             print(f"    row {o['row']:>2}  {o['site_or_app']:<26} {o['device_match']:<21} "
                   f"{o['format']:<8} Rs {o['floor']:<4g} {o['reach']:>5g}M reported  "
                   f"seller: {o['seller_authorization']}, campaign confirmed: {o['campaign_confirmed']}")
+            print(f"            language: {o['language_evidence']}")
         print(f"    still needed: {', '.join(g['outstanding'])}")
     print(f"\nNear misses: {len(res['near_misses'])}")
     for n, why in res["near_misses"]:

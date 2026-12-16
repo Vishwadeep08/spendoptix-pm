@@ -96,6 +96,21 @@ def summarise(a: AdsTxt) -> dict:
     }
 
 
+def normalize_domain(domain) -> str:
+    """Lower-case, trim whitespace and a trailing dot, drop a leading 'www.'.
+    Returns '' for a missing value, so a missing domain never matches."""
+    if not isinstance(domain, str):
+        return ""
+    d = domain.strip().lower().rstrip(".")
+    return d[4:] if d.startswith("www.") else d
+
+
+def domain_matches(seller_domain, publisher_domain) -> bool:
+    """True only when both domains are present and equal after normalisation."""
+    a, b = normalize_domain(seller_domain), normalize_domain(publisher_domain)
+    return bool(a) and a == b
+
+
 def find_seller(ad_system: str, seller_id: str) -> dict | None:
     """Look a seller up in https://<ad_system>/sellers.json."""
     data = json.loads(fetch(f"https://{ad_system}/sellers.json"))
@@ -123,8 +138,8 @@ def check(domain: str, app: bool = False, seller: str | None = None, file: str |
         if not file:
             entry = find_seller(sys_, sid)
             report["sellers_json_entry"] = entry
-            report["sellers_json_domain_matches"] = bool(
-                entry and entry.get("domain", "").lower().removeprefix("www.") == domain.lower())
+            report["sellers_json_domain_matches"] = bool(entry) and domain_matches(
+                entry.get("domain"), domain)
 
     flags = []
     if report["seller_lines"] == 0:

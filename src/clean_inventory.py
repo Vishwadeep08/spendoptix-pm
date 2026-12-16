@@ -25,8 +25,8 @@ Standard library only (Python 3.9+).
 from __future__ import annotations
 
 import argparse
-import math
 import csv
+import math
 import json
 import re
 from collections import Counter, defaultdict
@@ -131,7 +131,9 @@ REVIEWED = {
         status="hold", category="Gaming",
         reason="Potential exposure to minors. Hold for brand safety, age controls, "
                "legal review and confirmation of the buying path.",
-        evidence="Review applicability of DPDP Act 2023, section 9, at launch"),
+        evidence="DPDP Act 2023, sections 9(1) and 9(3); G.S.R. 843(E), dated 13 November "
+                 "2025. Confirm commencement, applicable exemptions and age-targeting "
+                 "safeguards with legal before enabling any Roblox campaign."),
     "sarkariresult.com": dict(
         languages=["English", "Hindi"], category="Govt jobs / exam results",
         reason="The page is English-led with some Hindi; it is a jobs and results "
@@ -306,8 +308,10 @@ def clean(raw_path: Path, out_dir: Path):
         if env == "ctv":
             flags.append("ctv_reach_unit_unknown")
             log(rid, "medium", "reach_definition",
-                f"{name}: {reach:g}M CTV reach with no stated unit. People, households "
-                "and devices differ. Confirm the unit, geography, period and method are needed before this can be compared or used")
+                f"{name}: {reach:g}M CTV reach with no stated unit. People, households and "
+                "devices are different units of measurement. Confirm the reach unit, "
+                "geography, reporting period and methodology before comparing or using "
+                "these figures.")
 
         auth = SELLER_AUTH.get(name.lower(), ("not checked", ""))
         cleaned.append(dict(

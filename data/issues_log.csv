@@ -1,11 +1,11 @@
 row,severity,issue_type,detail
 1,low,multi_value_field,"environment 'App, OTT' holds two values in one cell"
 1,high,overlapping_reach,"rows 1, 2 belong to one publisher. Their reported reach adds to 460.4M; that is an arithmetic sum of reported values, not deduplicated audience reach, because the same people can appear in several rows"
-2,medium,reach_definition,"JioHotstar: 130.4M CTV reach with no stated unit. People, households and devices differ. Confirm the unit, geography, period and method are needed before this can be compared or used"
+2,medium,reach_definition,"JioHotstar: 130.4M CTV reach with no stated unit. People, households and devices are different units of measurement. Confirm the reach unit, geography, reporting period and methodology before comparing or using these figures."
 3,critical,buy_path_not_evidenced,facebook.com: No evidence that this inventory is available as a SpendOptix deal activated in DV360. Meta sells its own placements through Meta's advertising tools. Excluded until a deal path is shown.
 4,critical,buy_path_not_evidenced,whatsapp.com: WhatsApp's announced ads run in the app's Updates tab and are bought through Meta's tools; no web display inventory or DV360 deal path was found. Excluded until a deal path is shown.
 5,critical,buy_path_not_evidenced,"Netflix: Netflix's own India plans page lists only ad-free plans, and its ads-plan country list does not include India. No Indian ad inventory is evident; excluded from recommendations, but this is not proof that a deal could never exist."
-5,medium,reach_definition,"Netflix: 30M CTV reach with no stated unit. People, households and devices differ. Confirm the unit, geography, period and method are needed before this can be compared or used"
+5,medium,reach_definition,"Netflix: 30M CTV reach with no stated unit. People, households and devices are different units of measurement. Confirm the reach unit, geography, reporting period and methodology before comparing or using these figures."
 6,high,language_tag,"bhaskar.com: 'Marathi' -> 'Hindi'. Dainik Bhaskar is DB Corp's Hindi daily. Its Marathi title, Divya Marathi, is served on divyamarathi.bhaskar.com, so the Marathi tag may come from a subdomain. Inventory should be tracked by subdomain."
 6,high,overlapping_reach,"rows 6, 7 belong to one publisher. Their reported reach adds to 54M; that is an arithmetic sum of reported values, not deduplicated audience reach, because the same people can appear in several rows"
 8,high,language_tag,Zee News: 'Punjabi' -> 'Hindi|English|Marathi|Bengali|Tamil|Malayalam|Gujarati|Telugu|Kannada'. The Zee News app lists 9 languages and Punjabi is not one of them. App languages do not by themselves show separately targetable inventory per language.

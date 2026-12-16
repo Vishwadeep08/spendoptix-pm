@@ -1,6 +1,9 @@
 {
   "retrieved_utc": "2026-12-16T14:15Z",
-  "method": "Historical browser checks. Seller lines were counted with the original parser before stricter field validation (IAB ads.txt 1.1: domain, account ID, DIRECT|RESELLER, optional cert ID; '#' comments stripped; NAME=value lines read as variables). Reported counts include repeated records. Hashes are recorded where available.",
+  "method": "Original browser checks performed on 16 December 2026 at 14:15 UTC. Independently re-checked at 15:04 UTC on the same date. All three recorded SHA-256 hashes matched. The original parser and current stricter parser returned identical seller records, variables and malformed lines for both seller files. Reported record counts include repeated records.",
+  "rechecked_utc": "2026-12-16T15:04Z",
+  "recheck_result": "Same bytes and SHA-256 for all three files; identical seller records, variables and malformed lines from the original and current parsers.",
+  "duplicate_definitions": {"three_field": "same ad system, account ID and relationship", "four_field": "same ad system, account ID, relationship and certificate ID"},
   "sarkariresult.com/ads.txt": {
     "url": "https://www.sarkariresult.com/ads.txt",
     "http_status": 200,
@@ -13,6 +16,8 @@
     "reseller_to_direct": "3.48:1",
     "distinct_ad_systems": 174,
     "unique_google_direct_pub_ids": 21,
+    "repeated_three_field_records": 47,
+    "repeated_four_field_records": 39,
     "variables": {"MANAGERDOMAIN": ["vdo.ai"]},
     "vdo_ai_lines": ["vdo.ai, 3023, DIRECT", "vdo.ai, 5253, DIRECT"],
     "malformed_lines": [
@@ -47,6 +52,8 @@
     "distinct_ad_systems": 619,
     "google_seller_records": 435,
     "unique_google_direct_pub_ids": 81,
+    "repeated_three_field_records": 672,
+    "repeated_four_field_records": 467,
     "variables": {"OWNERDOMAIN": ["way2news.com"], "MANAGERDOMAIN": ["streamlyn.com", "thegermanemedia.com", "yieldmonk.com", "anymanager.io"], "INVENTORYPARTNERDOMAIN": ["thegermanemedia.com"]},
     "malformed_lines": [
       "5529a3d1f59865be,93308,RESELLER",
