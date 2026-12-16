@@ -1,8 +1,8 @@
 """
-Build docs/solution.pdf from docs/solution.html with ReportLab.
+Build SpendOptix_Solution.pdf (repo root) from docs/solution.html with ReportLab.
 
   pip install reportlab          # optional; only this script needs it
-  python docs/build_pdf.py       # writes docs/solution.pdf
+  python docs/build_pdf.py       # writes SpendOptix_Solution.pdf at the repo root
   python docs/build_pdf.py --html other.html --out other.pdf
 
 The HTML is the single content source. This script reads it with the standard-library
@@ -117,34 +117,41 @@ def inline(node) -> str:
 
 # --------------------------------------------------------------------------- styles
 def styles():
+    """One spacing system: 4pt between paragraphs and list blocks, 2pt between list
+    items, 10pt above section headings, 6pt above sub-headings."""
     base = dict(fontName="DejaVuSans", textColor=colors.HexColor("#1a1a1a"), alignment=TA_LEFT)
 
     def st(name, **kw):
         return ParagraphStyle(name, **{**base, **kw})
 
     bold = "DejaVuSans-Bold"
+    body, lead = 8.4, 11.2
     return {
-        "h1": st("h1", textColor=NAVY, fontName=bold, fontSize=14.5, leading=17, spaceAfter=1),
-        "meta": st("meta", textColor=GREY, fontSize=7.6, leading=9.4, spaceAfter=4),
-        "lead": st("lead", fontSize=8.9, leading=11.4, spaceBefore=3, spaceAfter=7,
-                   backColor=TINT, borderPadding=(4, 5, 4, 5), leftIndent=5, rightIndent=5),
-        "p": st("p", fontSize=8.6, leading=11, spaceAfter=3),
-        "small": st("small", fontSize=8.1, leading=10.3, spaceAfter=3),
-        "note": st("note", fontSize=7.9, leading=10, spaceAfter=6, spaceBefore=4,
-                   backColor=colors.HexColor("#f7f9fd"), borderPadding=(3, 4, 3, 4),
-                   leftIndent=4, rightIndent=4),
-        "src": st("src", textColor=colors.HexColor("#555555"), fontSize=7.1, leading=9,
-                  spaceBefore=3),
-        "h2": st("h2", textColor=BLUE, fontName=bold, fontSize=10.4, leading=12.6,
-                 spaceBefore=6, spaceAfter=1),
-        "h3": st("h3", textColor=BLUE, fontName=bold, fontSize=9, leading=11,
-                 spaceBefore=3, spaceAfter=2),
-        "th": st("th", textColor=colors.white, fontName=bold, fontSize=7.6, leading=9.2),
-        "td": st("td", fontSize=7.6, leading=9.4),
-        "kpi_b": st("kpi_b", textColor=BLUE, fontName=bold, fontSize=9.6, leading=11.5),
-        "kpi_s": st("kpi_s", textColor=colors.HexColor("#4a5462"), fontSize=7, leading=8.4),
-        "li": st("li", fontSize=8.1, leading=10.3, leftIndent=10, bulletIndent=0,
-                 bulletFontName="DejaVuSans", bulletFontSize=8.1, spaceAfter=1.6),
+        "h1": st("h1", textColor=NAVY, fontName=bold, fontSize=15, leading=18, spaceAfter=2),
+        "meta": st("meta", textColor=GREY, fontSize=7.8, leading=10, spaceAfter=7),
+        "lead": st("lead", fontSize=9.2, leading=12.4, spaceAfter=9, backColor=TINT,
+                   borderPadding=(5, 6, 5, 6), leftIndent=6, rightIndent=6),
+        "p": st("p", fontSize=body, leading=lead, spaceAfter=4),
+        "small": st("small", fontSize=body, leading=lead, spaceAfter=4),
+        "result": st("result", fontSize=body, leading=lead, spaceBefore=2, spaceAfter=4),
+        "query": st("query", textColor=BLUE, fontName=bold, fontSize=9, leading=11.5,
+                    spaceBefore=1, spaceAfter=6, backColor=TINT, borderPadding=(3, 6, 3, 6),
+                    leftIndent=6, rightIndent=6),
+        "note": st("note", fontSize=8.1, leading=10.6, spaceBefore=4, spaceAfter=4,
+                   backColor=colors.HexColor("#f7f9fd"), borderPadding=(4, 6, 4, 6),
+                   leftIndent=6, rightIndent=6),
+        "src": st("src", textColor=colors.HexColor("#555555"), fontSize=7.3, leading=9.4,
+                  spaceBefore=6),
+        "h2": st("h2", textColor=BLUE, fontName=bold, fontSize=11, leading=13.4,
+                 spaceBefore=0, spaceAfter=1.5),
+        "h3": st("h3", textColor=BLUE, fontName=bold, fontSize=9.4, leading=11.6,
+                 spaceBefore=6, spaceAfter=3),
+        "th": st("th", textColor=colors.white, fontName=bold, fontSize=7.9, leading=9.8),
+        "td": st("td", fontSize=7.9, leading=10),
+        "kpi_b": st("kpi_b", textColor=BLUE, fontName=bold, fontSize=9.4, leading=11.6),
+        "kpi_s": st("kpi_s", textColor=colors.HexColor("#4a5462"), fontSize=7.3, leading=8.8),
+        "li": st("li", fontSize=body, leading=lead, leftIndent=12, bulletIndent=0,
+                 bulletFontName="DejaVuSans", bulletFontSize=body, spaceAfter=2),
     }
 
 
@@ -168,12 +175,12 @@ def build_table(node, S, avail):
     style = [("BACKGROUND", (0, 0), (-1, 0), BLUE),
              ("VALIGN", (0, 0), (-1, -1), "TOP"),
              ("LEFTPADDING", (0, 0), (-1, -1), 3.5), ("RIGHTPADDING", (0, 0), (-1, -1), 3.5),
-             ("TOPPADDING", (0, 0), (-1, -1), 2.6), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6),
+             ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
              ("LINEBELOW", (0, 1), (-1, -1), 0.5, LINE)]
     for r in range(2, len(data), 2):
         style.append(("BACKGROUND", (0, r), (-1, r), ZEBRA))
     t.setStyle(TableStyle(style))
-    return KeepTogether([t, Spacer(1, 3)])
+    return KeepTogether([t, Spacer(1, 4)])
 
 
 def build_kpis(node, S, avail):
@@ -187,8 +194,8 @@ def build_kpis(node, S, avail):
                            ("VALIGN", (0, 0), (-1, -1), "TOP"),
                            ("LINEAFTER", (0, 0), (-2, -1), 2, colors.white),
                            ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-                           ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
-    return [t, Spacer(1, 3)]
+                           ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+    return [t, Spacer(1, 2)]
 
 
 def build_list(node, S):
@@ -223,15 +230,15 @@ def flow(node, S, avail):
                                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                                    ("TOPPADDING", (0, 0), (-1, -1), 0),
-                                   ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
-            out += [t, Spacer(1, 3)]
+                                   ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
+            out += [Spacer(1, 0 if not out else 8), t, Spacer(1, 4)]
         elif c.tag == "h3":
             out.append(Paragraph(inline(c), S["h3"]))
         elif c.tag == "p":
-            key = next((k for k in ("lead", "note", "src", "small") if k in cls), "p")
+            key = next((k for k in ("lead", "note", "src", "query", "result", "small") if k in cls), "p")
             out.append(Paragraph(inline(c), S[key]))
         elif c.tag in ("ul", "ol"):
-            out += build_list(c, S)
+            out += build_list(c, S) + [Spacer(1, 2)]
         elif c.tag == "table":
             out.append(build_table(c, S, avail))
         elif c.tag == "div" and "meta" in cls:
@@ -310,7 +317,7 @@ def iter_all(node):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--html", type=Path, default=ROOT / "docs" / "solution.html")
-    ap.add_argument("--out", type=Path, default=ROOT / "docs" / "solution.pdf")
+    ap.add_argument("--out", type=Path, default=ROOT / "SpendOptix_Solution.pdf")
     ap.add_argument("--font-dir", default=None)
     a = ap.parse_args()
     n = build(a.html, a.out, a.font_dir)

@@ -1,6 +1,10 @@
 # SpendOptix: making the inventory data trustworthy
 
-My solution to the SpendOptix Junior Product Manager assignment. The write-up is [`docs/solution.pdf`](docs/solution.pdf) (2 pages). This repo has the cleaned data, the code behind it and the evidence for every change.
+## 📄 [Read the solution: SpendOptix_Solution.pdf](SpendOptix_Solution.pdf)
+
+**Start with the 2-page PDF.** It answers all three tasks: the ranked data problems, the three rows checked against public sources, and the planner's query. Everything below backs it up: the cleaned data, the code and the evidence for every change.
+
+---
 
 ## What I found
 
@@ -20,7 +24,7 @@ My solution to the SpendOptix Junior Product Manager assignment. The write-up is
 
 | Path | What it is |
 | --- | --- |
-| `docs/solution.pdf` | The 2-page write-up |
+| `SpendOptix_Solution.pdf` | **The 2-page write-up. Start here.** |
 | `docs/solution.html` | The write-up's source; `docs/build_pdf.py` turns it into the PDF with ReportLab |
 | `data/raw_inventory.csv` | The 16 rows exactly as supplied |
 | `data/audience_split_tv9hindi.json` | The tv9hindi.com audience split exactly as supplied |

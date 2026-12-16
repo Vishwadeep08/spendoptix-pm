@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>SpendOptix: making inventory data trustworthy</title>
+<title>SpendOptix: making the inventory data trustworthy</title>
 <style>
   @page { size: A4; margin: 11mm 13mm 10mm 13mm; }
   * { box-sizing: border-box; }
@@ -29,6 +29,8 @@
   .two > div { flex: 1; min-width: 0; }
   .small { font-size: 8.8pt; }
   .note { font-size: 8.6pt; color: #333; background: #f7f9fd; border: 1px solid #e0e6f1; padding: 3pt 6pt; border-radius: 3px; margin: 2pt 0 3pt; }
+  .query { font-weight: 600; color: #0b3d91; background: #eef3fb; padding: 3pt 6pt; margin: 2pt 0 4pt; }
+  .result { font-size: 8.8pt; margin-top: 4pt; }
   .src { font-size: 7.8pt; color: #555; line-height: 1.3; margin-top: 3pt; }
   a { color: #0b3d91; text-decoration: none; }
   b { font-weight: 600; }
@@ -41,7 +43,7 @@
 <h1>SpendOptix: making the inventory data trustworthy</h1>
 <div class="meta">Vishwadeep Almore · Junior Product Manager assignment · December 2026 · Code and data: <code>data/</code>, <code>src/</code>, <code>tests/</code> (28 tests)</div>
 
-<p class="lead">I treated all 16 rows as unverified and asked one question of each: would a planner get burned by trusting it? <b>Three rows</b> show no evidence that they can be bought, <b>six language tags</b> need fixing, and <b>four publishers</b> are split across several rows whose reach can't simply be added up. None of the rows can be called campaign-ready yet: public seller files show who is allowed to sell, not that a deal exists.</p>
+<p class="lead">I treated all 16 rows as unverified and asked one question of each: would a planner get burned by trusting it? Three rows show no evidence that they can be bought, six language tags need fixing, and four publishers are split across several rows whose reach can't simply be added up. None of the rows can be called campaign-ready yet: public seller files show who is allowed to sell, not that a deal exists.</p>
 
 <div class="kpis">
   <div class="kpi"><b>11 / 3 / 1 / 1</b><span>candidate / exclude / verify / hold</span></div>
@@ -83,10 +85,10 @@
 <div>
 <h3>The tv9hindi.com audience split (18M reported)</h3>
 <ul class="small">
-  <li>Women: 38% = <b>6.84M</b></li>
-  <li>Aged 25–34: 26% = <b>4.68M</b></li>
-  <li>Women aged 25–34, if age and gender were independent: 9.88% = <b>1.7784M</b></li>
-  <li>Possible range for that group: <b>0 to 4.68M</b></li>
+  <li>Women: 38% = 6.84M</li>
+  <li>Aged 25–34: 26% = 4.68M</li>
+  <li>Women aged 25–34, if age and gender were independent: 9.88% = 1.7784M</li>
+  <li>Possible range for that group: 0 to 4.68M</li>
 </ul>
 <p class="small">The 1.7784M figure is only an illustration, and the range assumes both shares use the same base. I didn't apply this split to other publishers, and it says nothing about Hindi news audiences in general.</p>
 <h3>What's missing from the export</h3>
@@ -97,15 +99,16 @@
 <div class="page2">
 <h2>2. Three rows checked against public sources (December 2026)</h2>
 <table>
-  <tr><th style="width:13%">Row</th><th style="width:45%">What the public files show</th><th style="width:42%">What the row gets wrong, and what's still unproven</th></tr>
+  <tr><th style="width:15%">Row</th><th style="width:44%">What the public files show</th><th style="width:41%">What the row gets wrong, and what's still unproven</th></tr>
   <tr><td><b>5 Netflix<br>(CTV)</b><br><span class="no">Excluded</span></td><td><a href="https://www.netflix.com/ads.txt">netflix.com/ads.txt</a> and app-ads.txt each list one seller record: <code>netflix.com, 1, DIRECT</code>. The <a href="https://help.netflix.com/en/node/24926/in">India plans page</a> lists four plans (₹149–₹649), all ad-free, and the <a href="https://www.netflix.com/gb/ads-plan">ads-plan page</a> names 12 countries without India (copy dated 23 Oct 2026).</td><td>The ₹650 floor and 30M reach can't be verified for Indian CTV. Excluded until there's an India-specific seller and deal path. Subscription prices say nothing about ad CPMs.</td></tr>
-  <tr><td><b>12–13 Way2News<br>(app)</b><br><span class="warn">Candidate</span></td><td><a href="https://www.way2news.com/app-ads.txt">way2news.com/app-ads.txt</a> is 364,923 bytes with <b>7,990</b> seller records (<b>1,176</b> DIRECT, <b>6,814</b> RESELLER), <b>619</b> ad systems, <b>81</b> different Google publisher IDs marked DIRECT and <b>6</b> malformed lines. It declares <code>OWNERDOMAIN=way2news.com</code> and four manager domains: streamlyn.com, thegermanemedia.com, yieldmonk.com and anymanager.io. The <a href="https://apps.apple.com/in/app/way2news-short-news-app/id1021537384">App Store listing</a> names way2news.com as the developer site, lists 8 languages and mentions short videos; the Android app <code>sun.way2sms.hyd.com</code> mentions news videos.</td><td>Row 12 listed only Telugu and row 13 said "Mobile OTT". Both rows stay, because Display and Video are different offers. Still unproven: which app each row means, how much of the inventory is in Hindi, and which seller account a deal would use.</td></tr>
-  <tr><td><b>16 Sarkari<br>Result (web)</b><br><span class="ok">Seller verified</span></td><td><a href="https://www.sarkariresult.com/ads.txt">ads.txt</a> has <b>1,026</b> records (<b>229</b> DIRECT, <b>797</b> RESELLER, 3.48:1), <b>174</b> ad systems, <b>4</b> malformed lines and <code>MANAGERDOMAIN=vdo.ai</code>. Its line <code>vdo.ai, 3023, DIRECT</code> matches <a href="https://vdo.ai/sellers.json">vdo.ai/sellers.json</a>, which lists seller 3023 as a PUBLISHER for sarkariresult.com.</td><td>The site is mostly English with some Hindi, and it's a jobs and exam-results portal, not news. A second line, <code>vdo.ai, 5253, DIRECT</code>, belongs to another publisher's domain, so that DIRECT label needs checking. The seller is verified; a live DV360 deal is not.</td></tr>
+  <tr><td><b>12–13 Way2News<br>(app)</b><br><span class="warn">Candidate</span></td><td><a href="https://www.way2news.com/app-ads.txt">way2news.com/app-ads.txt</a> is 364,923 bytes with 7,990 seller records (1,176 DIRECT, 6,814 RESELLER), 619 ad systems, 81 different Google publisher IDs marked DIRECT and 6 malformed lines. It declares <code>OWNERDOMAIN=way2news.com</code> and four manager domains: streamlyn.com, thegermanemedia.com, yieldmonk.com and anymanager.io. The <a href="https://apps.apple.com/in/app/way2news-short-news-app/id1021537384">App Store listing</a> names way2news.com as the developer site, lists 8 languages and mentions short videos; the Android app <code>sun.way2sms.hyd.com</code> mentions news videos.</td><td>Row 12 listed only Telugu and row 13 said "Mobile OTT". Both rows stay, because Display and Video are different offers. Still unproven: which app each row means, how much of the inventory is in Hindi, and which seller account a deal would use.</td></tr>
+  <tr><td><b>16 Sarkari<br>Result (web)</b><br><span class="ok">Seller verified</span></td><td><a href="https://www.sarkariresult.com/ads.txt">ads.txt</a> has 1,026 records (229 DIRECT, 797 RESELLER, 3.48:1), 174 ad systems, 4 malformed lines and <code>MANAGERDOMAIN=vdo.ai</code>. Its line <code>vdo.ai, 3023, DIRECT</code> matches <a href="https://vdo.ai/sellers.json">vdo.ai/sellers.json</a>, which lists seller 3023 as a PUBLISHER for sarkariresult.com.</td><td>The site is mostly English with some Hindi, and it's a jobs and exam-results portal, not news. A second line, <code>vdo.ai, 5253, DIRECT</code>, belongs to another publisher's domain, so that DIRECT label needs checking. The seller is verified; a live DV360 deal is not.</td></tr>
 </table>
 <p class="note">What these files prove: ads.txt and app-ads.txt list who is authorized to sell, and sellers.json identifies the seller account. They don't prove that inventory is available, that a deal exists, or anything about price, targeting or delivery, and a missing file doesn't prove nothing is sold. Counts include repeated lines. The full record, with file hashes, is in <code>data/verification/seller_file_checks.json</code>.</p>
 
 <h2>3. The planner's query</h2>
-<p class="small"><b>"Hindi news, mobile, Uttar Pradesh, women 25–34, floor under ₹100."</b> The data lets me check five parts of this: status, language (any capitalisation), news category, mobile, and a floor strictly below ₹100. Mobile means apps, plus web rows flagged as mixed web and mobile web. I can't check Uttar Pradesh, women 25–34 or whether a deal exists, because that data isn't in the export. So the result is a research shortlist, ranked by seller evidence first and then by the highest reach reported in any one row, not by audience size.</p>
+<p class="query">"Hindi news, mobile, Uttar Pradesh, women 25–34, floor under ₹100"</p>
+<p class="small">The data lets me check five parts of this: status, language (any capitalisation), news category, mobile, and a floor strictly below ₹100. Mobile means apps, plus web rows flagged as mixed web and mobile web. I can't check Uttar Pradesh, women 25–34 or whether a deal exists, because that data isn't in the export. So the result is a research shortlist, ranked by seller evidence first and then by the highest reach reported in any one row, not by audience size.</p>
 <table>
   <tr><th style="width:8%">Priority</th><th style="width:13%">Publisher</th><th style="width:37%">Offers that qualify (format, floor)</th><th style="width:15%">Highest single-row reach</th><th style="width:12%">Target audience</th><th style="width:15%">Seller evidence</th></tr>
   <tr><td>1</td><td><b>Way2News</b></td><td>App Display ₹60 · App Video ₹60</td><td>13.5M</td><td>Unknown</td><td>app-ads.txt found</td></tr>
@@ -113,7 +116,7 @@
   <tr><td>3</td><td><b>NDTV</b></td><td>ndtv.in web/mobile web Display ₹60 · App Display ₹80</td><td>18M</td><td>Unknown</td><td>Not checked</td></tr>
   <tr><td>4</td><td><b>Zee News</b></td><td>App Display ₹60</td><td>9M</td><td>Unknown</td><td>Not checked</td></tr>
 </table>
-<p class="small"><b>Result: 4 potential publisher groups (7 offers), 0 fully verified campaign matches.</b> One near miss: dailyhunt.in, whose language isn't specified. Eight rows are hidden, each with a reason: 3 excluded, Roblox on hold, JioHotstar (2 rows) and sarkariresult.com aren't news, and ndtv.com is English. Every candidate still needs its seller path, joint UP × age × gender × device data and a deal ID.</p>
+<p class="result"><b>Result:</b> 4 potential publisher groups (7 offers) and 0 fully verified campaign matches. One near miss: dailyhunt.in, whose language isn't specified. Eight rows are hidden, each with a reason: 3 excluded, Roblox on hold, JioHotstar (2 rows) and sarkariresult.com aren't news, and ndtv.com is English. Every candidate still needs its seller path, joint UP × age × gender × device data and a deal ID.</p>
 
 <div class="two">
 <div>
