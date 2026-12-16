@@ -35,7 +35,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REQUIRED_COLUMNS = ["row", "site_or_app", "platform", "environment", "media_type",
                     "reach_m", "floor_cpm_inr", "language"]
-CHECK_DATE = "2026-12-16"
 
 # ---------------------------------------------------------------------------
 # Controlled vocabulary
@@ -81,7 +80,7 @@ REVIEWED = {
                "ads-plan country list does not include India. No Indian ad "
                "inventory is evident; excluded from recommendations, but this is "
                "not proof that a deal could never exist.",
-        evidence="help.netflix.com/en/node/24926/in (read 16 Dec 2026); "
+        evidence="help.netflix.com/en/node/24926/in (read Dec 2026); "
                  "netflix.com/gb/ads-plan (copy dated 23 Oct 2026); ads.txt and "
                  "app-ads.txt list only 'netflix.com, 1, DIRECT'"),
     "bhaskar.com": dict(
@@ -138,8 +137,8 @@ REVIEWED = {
         languages=["English", "Hindi"], category="Govt jobs / exam results",
         reason="The page is English-led with some Hindi; it is a jobs and results "
                "portal, not news.",
-        evidence="sarkariresult.com home page (16 Dec 2026); see "
-                 "data/verification/2026-12-16_source_checks.json"),
+        evidence="sarkariresult.com home page (Dec 2026); see "
+                 "data/verification/seller_file_checks.json"),
     "jiohotstar": dict(
         category="Entertainment + sports OTT",
         reason="Languages likely under-tagged; reach unit, period and geography "
@@ -147,7 +146,7 @@ REVIEWED = {
         evidence="hotstar.com/app-ads.txt present"),
 }
 
-# Seller authorization checked on CHECK_DATE, keyed by property name.
+# Seller authorization as checked in December 2026, keyed by property name.
 SELLER_AUTH = {
     "sarkariresult.com": ("verified", "ads.txt lists 'vdo.ai, 3023, DIRECT'; vdo.ai "
                           "sellers.json lists 3023 as PUBLISHER, sarkariresult.com"),

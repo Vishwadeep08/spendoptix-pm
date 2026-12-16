@@ -1,6 +1,6 @@
-# Excerpt of https://www.sarkariresult.com/ads.txt retrieved 2026-12-16 14:15 UTC
+# Excerpt of https://www.sarkariresult.com/ads.txt retrieved December 2026
 # (full file: 47,042 bytes, SHA-256 43be251f...524fb5; full counts in
-# data/verification/2026-12-16_source_checks.json). Lines copied verbatim.
+# data/verification/seller_file_checks.json). Lines copied verbatim.
 google.com, pub-9222595088627935, direct, f08c47fec0942fa0
 
 MANAGERDOMAIN=vdo.ai
